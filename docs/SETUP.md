@@ -1,0 +1,31 @@
+# 새 서버 세팅 (fpm_omniact)
+
+[← 목차](README.md)
+
+경로 규칙 (`containers/env.sh`): `<WS>/src/fpm_omniact` (이 저장소) 를 기준으로
+- `<WS>/src/foothold-prediction-model` = upstream (수정 안 함)
+- `<WS>/data/fpm_omniact` = 데이터 (assets · ckpt · logs · results · jobs)
+- `<WS>/pydeps_fpm` = rsl-rl-lib 3.3.0
+- `<WS>/isaac_cache_fpm` = Isaac 캐시
+- 이미지 `FPM_IMG` (기본 `dnwn24/internnav:torch2.7.0-cuda12.8-isaacsim5.1.0-jazzy-a5000`, Isaac Sim 5.1.0 · Isaac Lab 2.3.2). 서버에 맞는 이미지면 `export FPM_IMG=...` 로 바꿈.
+
+## 순서
+```bash
+WS=<작업 폴더>; mkdir -p $WS/src $WS/data/fpm_omniact/{assets,ckpt,logs/train,results,jobs}
+cd $WS/src
+git clone <이 저장소> fpm_omniact
+git clone https://github.com/leggedrobotics/foothold-prediction-model.git && git -C foothold-prediction-model checkout 284555b
+ln -s $WS/src/foothold-prediction-model/demo $WS/data/fpm_omniact/ckpt/demo      # 데모 가중치 (model_30000.pt · foot_model_29502.pt · exported/policy.pt)
+bash fpm_omniact/containers/setup_deps.sh                                         # rsl-rl-lib 3.3.0 → pydeps_fpm
+GPU=0 bash fpm_omniact/containers/run.sh scripts/check_import.py                  # 확인
+```
+
+## 데이터 (assets, 저장소에 없음)
+| 파일 | 쓰는 곳 | 출처 |
+|---|---|---|
+| `g1_wbc/g1_29dof_with_hand.usd` (+ 메쉬, 38 MB) | Dex3 몸 (03b) | NVIDIA GR00T WBC 저장소 G1 asset |
+| `noeun_station_collision.usdz` (2.2 GB) · `noeun_collision_phys.usd` · `noeun_collision_phys_fric.usd` · `eps_face_g0.json` | 노은역 평가 | 노은역 VLN 데이터 (내부) |
+
+## 학습
+- fpm02 재현: `GPU=0 bash scripts/train_fpm02.sh` (8192 env, 40000 반복). 같은 GPU 에 평가를 같이 돌리면 PhysX 메모리 부족이 날 수 있음 (24 GB 기준).
+- 자동 평가: `bash scripts/watch_ckpt.sh <run> <GPU> FPM-G1-Play-v0 orig`.
