@@ -11,6 +11,9 @@ for task_id, cfg in (
     ("FPMO-G1-ArmStrong-v0", "FpmoArmStrongEnvCfg"),
     ("FPMO-G1-ArmOnly-v0", "FpmoArmOnlyEnvCfg"),
     ("FPMO-G1-StrideOnly-v0", "FpmoStrideOnlyEnvCfg"),
+    ("FPMO-G1-ArmDefOnly-v0", "FpmoArmDefaultOnlyEnvCfg"),
+    ("FPMO-G1-ArmTuckOnly-v0", "FpmoArmTuckOnlyEnvCfg"),
+    ("FPMO-G1-ArmRandOnly-v0", "FpmoArmRandOnlyEnvCfg"),
     ("FPMO-G1Dex3-Arm-v0", "FpmoDex3ArmEnvCfg"),
     ("FPMO-G1Dex3-Play-v0", "FpmoDex3EnvCfg_PLAY"),
 ):

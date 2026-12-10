@@ -36,6 +36,12 @@ def apply_fpmo(cfg, payload_max=1.0, stance_w=0.5, stance_thr=0.5, touch_w=-3.0,
         asset_name=a.asset_name, joint_names=a.joint_names, scale=a.scale, use_default_offset=a.use_default_offset,
         mode_probs=arm_probs, rand_frac_max=rand_frac_max)
     cfg.rewards.joint_deviation_arms = None
+    # 고침 (v4, 12-10): 팔이 바깥 목표로 움직이면 팔 · 손이 몸통에 닿는 걸 정책이 피할 수 없음 (팔붙임은 늘 닿음).
+    # upstream '발 아닌 몸 접촉' 벌점 (−1 × 닿은 몸 수) 이 피할 수 없는 상시 벌점이 되어, 일찍 넘어지는 게 유리해짐
+    # (03y: 팔붙임만 = 접촉 −0.58 · 넘어짐 0.50, 기본만 = −0.05 · 0.06). → 팔 · 손 · 몸통 링크를 접촉 벌점에서 뺌.
+    #  (넘어짐은 기울기 종료 −20 이 그대로 막음. 골반 · 다리 · 허리 링크 접촉 벌점은 그대로)
+    cfg.rewards.undesired_contacts.params["sensor_cfg"] = SceneEntityCfg(
+        "contact_forces", body_names="^(?!.*(ankle|shoulder|elbow|wrist|hand|torso)).*$")
     if payload_max > 0:
         cfg.events.payload = EventTerm(
             func=mdp.randomize_rigid_body_mass, mode="startup",
@@ -131,3 +137,27 @@ class FpmoStrideOnlyEnvCfg(FpmEnvCfg):
                                              params={"command_name": "base_velocity", "threshold": 0.5, "sensor_cfg": FEET_CONTACT})
         self.rewards.touchdown = RewTerm(func=R.touchdown_count, weight=-3.0,
                                          params={"command_name": "base_velocity", "sensor_cfg": FEET_CONTACT})
+
+
+@configclass
+class FpmoArmDefaultOnlyEnvCfg(FpmEnvCfg):
+    """원인 찾기 2: 팔 바깥이지만 늘 기본 자세 (물리로는 upstream 과 거의 같음) → 무너지면 장치 문제."""
+    def __post_init__(self):
+        super().__post_init__()
+        apply_fpmo(self, payload_max=0.0, stance_w=0.0, touch_w=0.0, arm_probs=(1.0, 0.0))
+
+
+@configclass
+class FpmoArmTuckOnlyEnvCfg(FpmEnvCfg):
+    """원인 찾기 2: 늘 팔붙임."""
+    def __post_init__(self):
+        super().__post_init__()
+        apply_fpmo(self, payload_max=0.0, stance_w=0.0, touch_w=0.0, arm_probs=(0.0, 1.0))
+
+
+@configclass
+class FpmoArmRandOnlyEnvCfg(FpmEnvCfg):
+    """원인 찾기 2: 늘 무작위 (±25 % 까지)."""
+    def __post_init__(self):
+        super().__post_init__()
+        apply_fpmo(self, payload_max=0.0, stance_w=0.0, touch_w=0.0, arm_probs=(0.0, 0.0), rand_frac_max=0.25)
