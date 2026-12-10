@@ -16,6 +16,9 @@ ARGS=$(printf '%q ' "$@")
 if [ "${FPM_RUNTIME:-docker}" = apptainer ]; then
   # docker 없는 서버 (6000pro 등): apptainer sandbox/sif. FPM_IMG = sandbox 경로. GPU 는 CUDA_VISIBLE_DEVICES 로.
   mkdir -p "$FPM_CACHE/tmp"
+  # --containall 은 바인드 안 된 호스트 경로로 가는 링크를 못 따라감 → FPM_DATA 안 링크 (assets/* · ckpt/*) 의 실제 위치를 같은 경로로 바인드
+  _LB=$(find "$FPM_DATA" -maxdepth 2 -type l -exec readlink -f {} \; 2>/dev/null | while read -r t; do if [ -d "$t" ]; then echo "$t"; elif [ -e "$t" ]; then dirname "$t"; fi; done | sort -u | paste -sd, -)
+  [ -n "$_LB" ] && export APPTAINER_BIND="${APPTAINER_BIND:+$APPTAINER_BIND,}$_LB"
   [ "$GPU" = none ] && export APPTAINERENV_CUDA_VISIBLE_DEVICES="" || export APPTAINERENV_CUDA_VISIBLE_DEVICES="$GPU"
   exec apptainer exec --nv --cleanenv --containall --writable-tmpfs \
     --env HOME=/ws/home,ACCEPT_EULA=Y,PRIVACY_CONSENT=Y,OMNI_KIT_ACCEPT_EULA=YES,PYTHONHASHSEED=0 \

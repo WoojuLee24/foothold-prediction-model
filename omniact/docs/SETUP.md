@@ -11,6 +11,7 @@
 
 ## docker 없는 서버 (apptainer)
 `export FPM_RUNTIME=apptainer FPM_IMG=<sandbox 경로>` 를 먼저 하면 `containers/run.sh` · `setup_deps.sh` 가 apptainer 로 돎 (예: 6000pro `FPM_IMG=/data/users/dnwn24/sandbox/internnav`). 컨테이너 이름 (NAME) 은 무시됨. sandbox 안 Isaac 경로가 `/workspace/isaaclab/_isaac_sim/python.sh` 가 아니면 알려 줄 것.
+- `FPM_DATA` 안의 링크 (assets/* · ckpt/demo) 는 run.sh 가 실제 위치를 자동으로 APPTAINER_BIND 에 더함 (`--containall` 은 바인드 안 된 경로로 가는 링크를 못 따라감).
 - assets 를 이미 가진 서버면 링크: `ln -s /data/users/dnwn24/g1_rl/assets/* $WS/data/fpm_omniact/assets/` (6000pro).
 
 ## 순서
@@ -22,6 +23,9 @@ ln -s $WS/src/foothold-prediction-model/demo $WS/data/fpm_omniact/ckpt/demo     
 cd foothold-prediction-model/omniact
 bash containers/setup_deps.sh                                                     # rsl-rl-lib 3.3.0 → $WS/pydeps_fpm
 GPU=0 bash containers/run.sh scripts/check_import.py                              # 확인
+# 연결층 · test_lowbody 용 TorchScript 정책 내보내기 (ckpt/demo/exported/policy.pt 는 저장소에 없음).
+# exported/ 가 생기면 Ctrl+C (play.py 는 내보낸 뒤 시뮬을 계속 돌림)
+GPU=0 bash containers/run.sh up:scripts/play.py --headless --num_envs 1 --checkpoint /ws/data/ckpt/demo/model_30000.pt
 ```
 - upstream 파일은 고치지 않음 (omniact/ 폴더만 더함). upstream 갱신은 `git pull upstream main` 후 omniact 브랜치에 merge.
 

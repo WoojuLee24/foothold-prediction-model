@@ -2,9 +2,9 @@
 # 학습 중 가중치 자동 평가: 1000 반복마다 (model_N.pt, N % 1000 == 0) 걸음 진단 + 노은역 계단 한 벌을 그 학습의 GPU 에서.
 #   bash scripts/watch_ckpt.sh <run 이름> <GPU> <play 과제> <팔 평가: tuck|rand25|orig>   (백그라운드로)
 # 결과: results/ck_<run>_<N>_*.json · 요약은 scripts/summ_ckpt.py
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.."; source containers/env.sh; mkdir -p "$FPM_DATA/logs/train"
 RUN=$1 G=$2 TASK=$3 ARMS=$4
-D=../../data/fpm_omniact; RD=$(ls -d $D/logs/rsl_rl/g1_fpm/*_$RUN 2>/dev/null | tail -1)
+D=$FPM_DATA; RD=$(ls -d $D/logs/rsl_rl/g1_fpm/*_$RUN 2>/dev/null | tail -1)
 L=$D/logs/ck_$RUN; mkdir -p $L
 case $ARMS in tuck) A="--arm_mode fix --arm_pose tuck";; rand25) A="--arm_mode rand --rand_frac 0.25 --fall_contact none";; orig) A="--arm_mode orig";; esac
 S="--stair_mode straight --follow smooth --stair_wz 0.5 --multifloor_only --start_jitter_m 0.05 --start_jitter_deg 5 --seed 1"
