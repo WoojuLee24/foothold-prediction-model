@@ -23,6 +23,8 @@ class ArmExternalJointPositionAction(JointPositionAction):
         super().__init__(cfg, env)
         ids, names = self._asset.find_joints(ARM_JOINTS)
         self._arm_ids = ids
+        # 행동 벡터 안 팔 칸 (이 행동 항의 관절 순서 기준). 행동 관리자에 이 항 하나뿐이라 열 번호 = 칸 번호.
+        self._arm_cols = [self._joint_names.index(nm) for nm in names]
         n, d = self.num_envs, self.device
         self._arm_default = self._asset.data.default_joint_pos[:, ids].clone()
         self._arm_tuck = self._arm_default.clone()
@@ -72,6 +74,15 @@ class ArmExternalJointPositionAction(JointPositionAction):
             self._timer[new] = c.period[0] + (c.period[1] - c.period[0]) * torch.rand(k, device=self.device)
         step = c.rate * self._step_dt
         self._target += torch.clamp(self._goal - self._target, -step, step)
+        # 고침 (03x 원인 가르기 12-10): 정책의 팔 출력은 몸에 영향이 없는데 '이전 행동' 관측 · 행동 변화 벌점에는 그대로 들어가서,
+        # 엔트로피로 커진 팔 잡음이 관측을 흔들어 학습이 무너졌음. → 팔 칸을 '바깥 팔 목표와 같은 효과의 행동' 으로 바꿔 씀.
+        cols = self._arm_cols
+        scale = self._scale[:, cols] if isinstance(self._scale, torch.Tensor) else self._scale
+        eq = (self._target - self._offset[:, cols]) / scale
+        self._raw_actions[:, cols] = eq
+        am = getattr(self._env, "action_manager", None)
+        if am is not None:
+            am._action[:, cols] = eq
 
     def apply_actions(self):
         super().apply_actions()

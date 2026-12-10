@@ -106,10 +106,13 @@ class FpmLowerBody:
         obs = self.policy_obs(lin_vel_b, ang_vel_b, gravity_b, cmd, q, dq, scan)
         with torch.inference_mode():
             act = self.policy(torch.from_numpy(obs)[None].to(self.dev))[0].cpu().numpy()
-        self.last_action = act.astype(np.float32)  # 이전 행동 = 정책 자신의 출력 (팔을 덮어써도 그대로)
+        self.last_action = act.astype(np.float32)
         target = self.q0 + self.scale * act
         if arm_targets is not None:
             target[self.arm_ids] = arm_targets
+            # 팔 바깥으로 학습한 가중치 (fpm03 v2~) 와 같게: 이전 행동의 팔 칸 = 팔 목표와 같은 효과의 행동.
+            # upstream 데모 가중치를 팔 덮어쓰기로 쓸 때도 이쪽이 학습 분포에 더 가까움 (팔 출력 ≈ 실제 팔).
+            self.last_action[self.arm_ids] = (np.asarray(arm_targets, np.float32) - self.q0[self.arm_ids]) / self.scale
         return target.astype(np.float32), obs
 
     # ── OmniAct 128 차원 ────────────────────────────────────────────────
