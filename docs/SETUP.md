@@ -9,6 +9,10 @@
 - `<WS>/isaac_cache_fpm` = Isaac 캐시
 - 이미지 `FPM_IMG` (기본 `dnwn24/internnav:torch2.7.0-cuda12.8-isaacsim5.1.0-jazzy-a5000`, Isaac Sim 5.1.0 · Isaac Lab 2.3.2). 서버에 맞는 이미지면 `export FPM_IMG=...` 로 바꿈.
 
+## docker 없는 서버 (apptainer)
+`export FPM_RUNTIME=apptainer FPM_IMG=<sandbox 경로>` 를 먼저 하면 `containers/run.sh` · `setup_deps.sh` 가 apptainer 로 돎 (예: 6000pro `FPM_IMG=/data/users/dnwn24/sandbox/internnav`). 컨테이너 이름 (NAME) 은 무시됨. sandbox 안 Isaac 경로가 `/workspace/isaaclab/_isaac_sim/python.sh` 가 아니면 알려 줄 것.
+- assets 를 이미 가진 서버면 링크: `ln -s /data/users/dnwn24/g1_rl/assets/* $WS/data/fpm_omniact/assets/` (6000pro).
+
 ## 순서
 ```bash
 WS=<작업 폴더>; mkdir -p $WS/src $WS/data/fpm_omniact/{assets,ckpt,logs/train,results,jobs}
