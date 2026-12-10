@@ -29,3 +29,8 @@ GPU=0 bash fpm_omniact/containers/run.sh scripts/check_import.py                
 ## 학습
 - fpm02 재현: `GPU=0 bash scripts/train_fpm02.sh` (8192 env, 40000 반복). 같은 GPU 에 평가를 같이 돌리면 PhysX 메모리 부족이 날 수 있음 (24 GB 기준).
 - 자동 평가: `bash scripts/watch_ckpt.sh <run> <GPU> FPM-G1-Play-v0 orig`.
+
+## 1 · 2 · 3 돌리기 (A5000 에서 한 것과 같게)
+1. 넘어짐 다시 판정 (21 실행): `cp jobs/fpm01_nc.txt $WS/data/fpm_omniact/jobs/ && bash scripts/run_queue.sh $WS/data/fpm_omniact/jobs/fpm01_nc.txt 0` → `results/std_fpm_demo_arm*nc_*.json`. 정리 `python3 scripts/summ_std.py`.
+2. 연결층 검증: `GPU=0 bash containers/run.sh train/test_lowbody.py --headless` → 관측 · 행동 최대 차이가 1e-5 이하면 통과 (A5000: 9e-8 · 1.7e-6).
+3. fpm02 재현: `GPU=0 bash scripts/train_fpm02.sh`.
