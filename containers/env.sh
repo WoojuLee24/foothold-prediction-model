@@ -3,7 +3,7 @@
 export FPM_CODE="${FPM_CODE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # 두 배치 모두 됨: ① upstream fork 안 omniact/ 폴더 (<WS>/src/foothold-prediction-model/omniact)
 #                ② 형제 폴더 (<WS>/src/fpm_omniact + <WS>/src/foothold-prediction-model)
-if [ -z "$FPM_UP" ]; then
+if [ -z "${FPM_UP:-}" ]; then
   if [ -d "$FPM_CODE/../fpm" ]; then FPM_UP="$(cd "$FPM_CODE/.." && pwd)"; else FPM_UP="$(cd "$FPM_CODE/.." && pwd)/foothold-prediction-model"; fi
 fi
 export FPM_UP
