@@ -17,12 +17,13 @@
 ```bash
 WS=<작업 폴더>; mkdir -p $WS/src $WS/data/fpm_omniact/{assets,ckpt,logs/train,results,jobs}
 cd $WS/src
-git clone <이 저장소> fpm_omniact
-git clone https://github.com/leggedrobotics/foothold-prediction-model.git && git -C foothold-prediction-model checkout 284555b
-ln -s $WS/src/foothold-prediction-model/demo $WS/data/fpm_omniact/ckpt/demo      # 데모 가중치 (model_30000.pt · foot_model_29502.pt · exported/policy.pt)
-bash fpm_omniact/containers/setup_deps.sh                                         # rsl-rl-lib 3.3.0 → pydeps_fpm
-GPU=0 bash fpm_omniact/containers/run.sh scripts/check_import.py                  # 확인
+git clone -b omniact https://github.com/woojulee24/foothold-prediction-model.git   # upstream (284555b) + omniact/ (이 코드)
+ln -s $WS/src/foothold-prediction-model/demo $WS/data/fpm_omniact/ckpt/demo      # 데모 가중치
+cd foothold-prediction-model/omniact
+bash containers/setup_deps.sh                                                     # rsl-rl-lib 3.3.0 → $WS/pydeps_fpm
+GPU=0 bash containers/run.sh scripts/check_import.py                              # 확인
 ```
+- upstream 파일은 고치지 않음 (omniact/ 폴더만 더함). upstream 갱신은 `git pull upstream main` 후 omniact 브랜치에 merge.
 
 ## 데이터 (assets, 저장소에 없음)
 | 파일 | 쓰는 곳 | 출처 |

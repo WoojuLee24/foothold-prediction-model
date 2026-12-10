@@ -30,6 +30,8 @@ from isaaclab_tasks.utils.hydra import hydra_task_config
 
 import fpm  # noqa: F401
 import fpmo  # noqa: F401  # FPMO
+if 'Arm' in args_cli.task and 'Play' not in args_cli.task:  # 팔 바깥 과제: PPO 분포에서 팔 칸 뺌 (v3)
+    from fpmo import ppo_mask; ppo_mask.apply()
 from fpm.vecenv import FiniteRslRlVecEnvWrapper
 
 torch.backends.cuda.matmul.allow_tf32 = True
